@@ -14,10 +14,17 @@ export default function Modal({
   role = "dialog",
 }) {
   const panelRef = useRef(null);
-  const idRef = useRef(Symbol("modal"));
+ const idRef = useRef(Symbol("modal"));
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (!isOpen) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  
+
+  useEffect(() => {
+    if (isOpen) return;
 
     const modalId = idRef.current;
     modalStack.push(modalId);
@@ -35,7 +42,7 @@ export default function Modal({
 
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+       onCloseRef.current();
       } else if (e.key === "Tab" && focusables?.length) {
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -56,7 +63,7 @@ export default function Modal({
       if (idx !== -1) modalStack.splice(idx, 1);
       prevFocus?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
